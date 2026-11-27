@@ -16,6 +16,13 @@ npm run build          # production build → dist/
 npm run build:single   # one self-contained HTML → dist-single/index.html (for sharing)
 ```
 
+## Deploy (Vercel)
+
+`vercel.json` is included, so Vercel builds with `npm run build` and serves `dist/`.
+
+* **From GitHub:** push the repo, then in Vercel choose **Add New → Project** and import the repo. It deploys automatically, and every push to `main` redeploys.
+* **From your computer:** run `npx vercel` for a preview or `npx vercel --prod` for production.
+
 ## Change the plot size
 
 Edit `src/config/site.ts`:
