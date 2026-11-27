@@ -98,3 +98,34 @@ export const WALK_START = {
 }
 
 export { bayAz, bayBz, rcz }
+
+/* ------------------------------------------------------------------ */
+/* Screen-shape adaptation (phones / portrait)                          */
+/* ------------------------------------------------------------------ */
+
+/** Views were composed for ~16:10. Narrower screens get the same horizontal coverage. */
+export const REF_ASPECT = 1.6
+
+/** Vertical FOV that keeps the reference horizontal FOV on a narrower screen. */
+export function fovFor(fov: number, aspect: number, max = 100) {
+  if (aspect >= REF_ASPECT * 0.75) return fov
+  const t = Math.tan((fov * Math.PI) / 360) * (REF_ASPECT / aspect)
+  return Math.min(max, (Math.atan(t) * 360) / Math.PI)
+}
+
+/**
+ * Fit a preset to the current aspect: wide overviews/drawings dolly back
+ * (no distortion); eye-level and interior shots widen the lens instead.
+ */
+export function adaptView(v: CameraView, aspect: number): { pos: V3; target: V3; fov: number } {
+  if (aspect >= REF_ASPECT * 0.75) return { pos: v.pos, target: v.target, fov: v.fov }
+  const eyeLevel = v.group === 'interior' || v.id === 'street'
+  if (eyeLevel) return { pos: v.pos, target: v.target, fov: fovFor(v.fov, aspect, 95) }
+  const k = Math.min(2.8, Math.pow(REF_ASPECT / aspect, 0.85))
+  const pos: V3 = [
+    v.target[0] + (v.pos[0] - v.target[0]) * k,
+    v.target[1] + (v.pos[1] - v.target[1]) * k,
+    v.target[2] + (v.pos[2] - v.target[2]) * k,
+  ]
+  return { pos, target: v.target, fov: v.fov }
+}

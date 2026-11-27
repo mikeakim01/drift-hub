@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { CameraControls } from '@react-three/drei'
 import type CameraControlsImpl from 'camera-controls'
-import { VIEWS, WALK_START } from '../config/views'
+import { VIEWS, WALK_START, adaptView, fovFor } from '../config/views'
 import { LAYOUT as L } from '../config/layout'
 import { STANDARDS as S } from '../config/site'
 import { useStore, cameraTelemetry } from '../state/store'
@@ -19,6 +19,8 @@ export function CameraRig() {
   const nonce = useStore((s) => s.viewNonce)
   const nav = useStore((s) => s.nav)
   const targetFov = useRef(VIEWS.iso.fov)
+  const size = useThree((s) => s.size)
+  const portrait = size.width / Math.max(1, size.height) < 1.2
   const prevNav = useRef(nav)
   const first = useRef(true)
   const autoAnnot = useRef(false)
@@ -31,7 +33,7 @@ export function CameraRig() {
       camera.getWorldDirection(fwd)
       const p = camera.position
       c.setLookAt(p.x, p.y, p.z, p.x + fwd.x * 6, p.y + fwd.y * 6, p.z + fwd.z * 6, false)
-      targetFov.current = 55
+      targetFov.current = fovFor(55, size.width / Math.max(1, size.height))
     }
     prevNav.current = nav
   }, [nav, camera])
@@ -41,7 +43,8 @@ export function CameraRig() {
     const c = ref.current
     if (!c || nav !== 'orbit') return
     const v = VIEWS[view]
-    targetFov.current = v.fov
+    const fit = adaptView(v, size.width / Math.max(1, size.height))
+    targetFov.current = fit.fov
     // drawings switch annotations on; leaving a drawing restores them
     const st = useStore.getState()
     if (v.annotate) {
@@ -54,14 +57,15 @@ export function CameraRig() {
       autoAnnot.current = false
     }
     if (first.current) {
-      camera.fov = v.fov
+      camera.fov = fit.fov
       camera.updateProjectionMatrix()
     }
-    c.setLookAt(...v.pos, ...v.target, !first.current)
+    c.setLookAt(...fit.pos, ...fit.target, !first.current)
     first.current = false
     invalidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, nonce])
+    // re-frame when the device rotates between portrait and landscape
+  }, [view, nonce, portrait])
 
   useFrame(() => {
     if (Math.abs(camera.fov - targetFov.current) > 0.05) {
@@ -100,8 +104,9 @@ export const walkInput = { f: 0, b: 0, l: 0, r: 0, run: false, turnL: 0, turnR: 
  * movement is bounded to the plot + street frontage.
  */
 export function WalkControls() {
-  const { camera, gl, invalidate } = useThree()
+  const { camera, gl, invalidate, size } = useThree()
   const cam = camera as THREE.PerspectiveCamera
+  const aspect = size.width / Math.max(1, size.height)
   const keys = useRef(new Set<string>())
   const yaw = useRef(WALK_START.yaw)
   const pitch = useRef(-0.05)
@@ -119,7 +124,7 @@ export function WalkControls() {
       p.set(...WALK_START.pos)
       yaw.current = WALK_START.yaw
     }
-    cam.fov = 70
+    cam.fov = fovFor(70, aspect, 95)
     cam.updateProjectionMatrix()
     const el = gl.domElement
     const down = (e: PointerEvent) => {
@@ -159,7 +164,7 @@ export function WalkControls() {
       window.removeEventListener('drift-walk-kick', kick)
       keys.current.clear()
     }
-  }, [cam, gl, invalidate])
+  }, [cam, gl, invalidate, aspect])
 
   useFrame((_, dt) => {
     const k = keys.current

@@ -3,7 +3,7 @@ import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Experience } from './scene/Experience'
 import { VIEWS } from './config/views'
-import { useStore } from './state/store'
+import { useStore, IS_MOBILE } from './state/store'
 import { TopBar } from './ui/TopBar'
 import { LayersPanel, InfoPanel, HelpPanel, WalkPad } from './ui/Panels'
 import { SitePlan } from './ui/SitePlan'
@@ -19,11 +19,11 @@ export default function App() {
   const touring = useStore((s) => s.nav === 'tour' || s.nav === 'cine')
   const [ready, setReady] = useState(false)
   return (
-    <div className={`app ${time} ${touring ? 'touring' : ''}`}>
+    <div className={`app ${time} ${touring ? 'touring' : ''} ${IS_MOBILE ? 'mobile' : ''}`}>
       <Canvas
         shadows={{ type: THREE.PCFShadowMap }}
         frameloop="demand"
-        dpr={quality === 'high' ? [1, 2] : [1, 1.25]}
+        dpr={quality === 'high' ? [1, 2] : [1, 1.5]}
         gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
         camera={{ position: VIEWS.iso.pos, fov: VIEWS.iso.fov, near: 0.1, far: 2500 }}
         onCreated={({ gl, scene }) => {

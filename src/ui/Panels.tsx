@@ -16,6 +16,7 @@ export function LayersPanel() {
   if (!open) return null
   return (
     <aside className="panel layers-panel">
+      <div className="sheet-handle" />
       <div className="panel-head">
         <h3>Layers</h3>
         <button className="x" onClick={() => togglePanel('layers')}><Icon name="close" /></button>
@@ -63,6 +64,7 @@ export function InfoPanel() {
   const f = FACILITIES[selected]
   return (
     <aside className="panel info-panel" style={{ ['--accent' as string]: f.accent }}>
+      <div className="sheet-handle" />
       <div className="panel-head">
         <div>
           <span className="chip">{f.tag}</span>
@@ -159,7 +161,10 @@ export function WalkPad() {
   })
   return (
     <div className="walkpad">
-      <div className="walk-hint">Walk mode · <kbd>WASD</kbd> move · drag to look · <kbd>Shift</kbd> run</div>
+      <div className="walk-hint">
+        <span className="desk">Walk mode · <kbd>WASD</kbd> move · drag to look · <kbd>Shift</kbd> run</span>
+        <span className="touch">Drag to look · hold arrows to walk</span>
+      </div>
       <div className="pad">
         <button {...hold('turnL')} aria-label="turn left"><Icon name="rotl" /></button>
         <button {...hold('f')} aria-label="forward"><Icon name="up" /></button>

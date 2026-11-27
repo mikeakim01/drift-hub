@@ -76,6 +76,15 @@ Cars come in from the street, use the one-way loop, then the rear lane, and stop
 * **Live animation** (Layers panel): walking people. Turn it off to save battery, and the scene renders only on demand.
 * **Day/Night**, plus **render quality** (High adds bloom and MSAA; Balanced is lighter for tablets).
 
+### Mobile
+
+Phones are fully supported in both portrait and landscape:
+
+* **Aspect-aware cameras.** On narrow screens, overview and drawing views dolly back so the whole site stays in frame. Eye-level, interior, tour, cinematic and walk cameras widen their vertical FOV to keep the horizontal field of view (`adaptView` / `fovFor` in `src/config/views.ts`).
+* **Touch UI.** The info and layers panels become bottom sheets, there's a compact top bar, and the walk pad sits clear of the hint. Hotspots are smaller.
+* **Safe areas.** The layout follows notch and home-indicator safe areas (`viewport-fit=cover`, `100dvh`), and pull-to-refresh is disabled.
+* **Lighter rendering by default.** Touch devices start on Balanced quality (no bloom, DPR ≤ 1.5, 2K shadows) and skip `backdrop-filter`. You can still switch to High in the settings.
+
 Automation and presentation hook: `window.driftHub.store.getState().goView('top')`.
 
 ## Code structure

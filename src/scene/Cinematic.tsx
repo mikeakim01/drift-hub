@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { CINE_MOVES } from '../config/cinematic'
 import { useStore } from '../state/store'
+import { fovFor } from '../config/views'
 
 /** Shared with the overlay (fade + progress), mutated per frame. */
 export const cineClock = { t: 0, fade: 1, progress: 0 }
@@ -16,6 +17,7 @@ const smooth = (u: number) => u * u * u * (u * (u * 6 - 15) + 10) // smootherste
 export function CinematicPlayer() {
   const on = useStore((s) => s.nav === 'cine')
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const size = useThree((s) => s.size)
   const invalidate = useThree((s) => s.invalidate)
   const curves = useMemo(
     () => CINE_MOVES.map((m) => ({
@@ -56,8 +58,9 @@ export function CinematicPlayer() {
     c.look.getPoint(e, look)
     camera.position.copy(v)
     camera.lookAt(look)
-    if (Math.abs(camera.fov - m.fov) > 0.01) {
-      camera.fov = cineClock.t < 0.05 ? m.fov : camera.fov + (m.fov - camera.fov) * 0.05
+    const fov = fovFor(m.fov, size.width / Math.max(1, size.height), 92)
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = cineClock.t < 0.05 ? fov : camera.fov + (fov - camera.fov) * 0.05
       camera.updateProjectionMatrix()
     }
     const into = cineClock.t / FADE

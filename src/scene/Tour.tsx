@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { SHOTS, TOUR_LENGTH } from '../config/tour'
 import { useStore } from '../state/store'
+import { fovFor } from '../config/views'
 
 /** Playback position, read by the overlay for its progress bar and fades. */
 export const tourClock = { t: 0, fade: 1 }
@@ -18,6 +19,7 @@ const ease = (u: number) => {
 export function TourPlayer() {
   const touring = useStore((s) => s.nav === 'tour')
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const size = useThree((s) => s.size)
   const invalidate = useThree((s) => s.invalidate)
   const curves = useMemo(
     () =>
@@ -62,8 +64,9 @@ export function TourPlayer() {
     camera.position.copy(v)
     curves[i].look.getPoint(e, look)
     camera.lookAt(look)
-    if (Math.abs(camera.fov - shot.fov) > 0.01) {
-      camera.fov = u < 0.05 ? shot.fov : camera.fov + (shot.fov - camera.fov) * 0.2
+    const fov = fovFor(shot.fov, size.width / Math.max(1, size.height), 92)
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = u < 0.05 ? fov : camera.fov + (fov - camera.fov) * 0.2
       camera.updateProjectionMatrix()
     }
     const into = (tourClock.t - curves[i].start) / 0.45

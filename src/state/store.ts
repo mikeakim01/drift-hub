@@ -29,6 +29,11 @@ export const LAYER_META: { key: LayerKey; label: string; hint: string }[] = [
   { key: 'hotspots', label: 'Hotspots', hint: 'Clickable facility markers' },
 ]
 
+/** Phones / small tablets: touch-first, lighter rendering by default. */
+export const IS_MOBILE =
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600)
+
 export type NavMode = 'orbit' | 'walk' | 'tour' | 'cine'
 export type TimeOfDay = 'day' | 'night'
 export type Quality = 'high' | 'balanced'
@@ -84,7 +89,7 @@ export const useStore = create<State>((set) => ({
   setLayer: (k, v) => set((s) => ({ layers: { ...s.layers, [k]: v } })),
   time: 'day',
   setTime: (time) => set({ time }),
-  quality: 'high',
+  quality: IS_MOBILE ? 'balanced' : 'high',
   setQuality: (quality) => set({ quality }),
   nav: 'orbit',
   setNav: (nav) => set({ nav }),

@@ -51,7 +51,7 @@ export function Lighting() {
     }
   })
 
-  const map = quality === 'high' ? 4096 : 2048
+  const map = quality === 'high' ? 4096 : 2048 // balanced = phones/tablets
   const k = night ? 1 : 0
   const lerp = (d: number, n: number) => d + (n - d) * k
 
