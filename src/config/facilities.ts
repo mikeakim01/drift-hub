@@ -184,6 +184,7 @@ export const FACILITIES: Record<FacilityId, Facility> = {
       'DJ / music corner',
       'Steel pergola with timber slats and festoon lighting',
       'Planters and trees; crash-rated bollards along the vehicle edge',
+      ...(L.washrooms.some((w) => w.id === 'wc-court') ? ['3.6 m feature wall to the washrooms: timber fins, living green wall, backlit DRIFT HUB sign, warm uplights'] : []),
     ],
     specs: [
       ['Area', `${m(rw(L.bar))} × ${m(rd(L.bar))} (${m2(L.bar)})`],

@@ -139,6 +139,7 @@ function create() {
     signSim: sign(textTexture('sim', { w: 1024, h: 200, bg: '#0b0c0e', lines: [{ text: 'SIM  LOUNGE', color: '#c6ff00', size: 120, spacing: 12 }] }), 0.4, 2.0),
     signBarber: sign(textTexture('barber', { w: 1024, h: 220, bg: '#0b0c0e', lines: [{ text: 'GROOM ROOM', color: '#ffffff', size: 110, spacing: 10 }, { text: 'BARBERSHOP', color: '#ffb347', size: 56, spacing: 22, weight: '700' }] }), 0.4, 1.8),
     signGrill: sign(textTexture('grill', { w: 1024, h: 220, lines: [{ text: 'CHILL & GRILL', color: '#ffb347', size: 128, spacing: 8 }] }, ), 0.5, 2.2, true),
+    signWall: sign(textTexture('fwall', { w: 1024, h: 300, bg: '#0b0c0e', lines: [{ text: 'DRIFT / HUB', color: '#ffffff', size: 120, spacing: 10 }, { text: 'CHILL · GRILL · REPEAT', color: '#c6ff00', size: 58, spacing: 14, weight: '700' }] }), 0.4, 2.0),
     signWC: sign(textTexture('wc', { w: 1024, h: 200, bg: '#0b0c0e', lines: [{ text: 'WASHROOMS', color: '#c6ff00', size: 110, spacing: 12 }] }), 0.4, 2.0),
     signLadies: sign(textTexture('wcl', { w: 512, h: 160, bg: '#0b0c0e', lines: [{ text: 'LADIES', color: '#ffffff', size: 84, spacing: 6 }] }), 0.4, 1.6),
     signGents: sign(textTexture('wcg', { w: 512, h: 160, bg: '#0b0c0e', lines: [{ text: 'GENTS', color: '#ffffff', size: 84, spacing: 6 }] }), 0.4, 1.6),

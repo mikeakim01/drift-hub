@@ -37,6 +37,7 @@ export const LABELS: { text: string; pos: V3; kind?: 'zone' | 'flow' | 'note' }[
   { text: 'SERVICE YARD', pos: [rcx(L.serviceYard), 3.3, rcz(L.serviceYard)], kind: 'zone' },
   ...L.washrooms.map((w) => ({ text: w.id === 'wc-court' ? 'WASHROOMS · L / G / ACC / BABY' : 'WC', pos: [rcx(w.rect), 4.2, rcz(w.rect)] as V3, kind: 'zone' as const })),
   ...(L.forecourt && L.plan.washrooms ? [{ text: 'STREET PLAZA', pos: [(L.forecourt.x0 + L.washrooms.find((w) => w.id === 'wc-plaza')!.rect.x0) / 2, 0.5, rcz(L.forecourt)] as V3, kind: 'zone' as const }] : []),
+  ...(L.washrooms.some((w) => w.id === 'wc-court') ? [{ text: 'FEATURE WALL · GREEN WALL', pos: [rcx(L.bar) + 1, 3.0, L.bar.z1 - 0.3] as V3, kind: 'note' as const }] : []),
   { text: 'STREET · LEFT-HAND TRAFFIC →', pos: [-6, 0.3, rcz(L.street) + 1.6], kind: 'flow' },
   ...(L.garage
     ? ([

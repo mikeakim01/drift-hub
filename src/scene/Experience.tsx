@@ -1,4 +1,4 @@
-import { Washrooms, Plaza } from '../buildings/Washrooms'
+import { Washrooms, Plaza, BarScreenWall } from '../buildings/Washrooms'
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { useStore } from '../state/store'
@@ -65,6 +65,7 @@ export function Experience() {
       <ServiceYard />
       <Washrooms />
       <Plaza />
+      <BarScreenWall />
       <Garage />
 
       {/* 6. vehicles */}

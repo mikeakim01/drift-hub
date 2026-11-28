@@ -78,6 +78,7 @@ export const PLANS: SitePlanOption[] = [
       '18 parking bays instead of 10 (+80%), still on the one-way loop',
       'Three washroom blocks: garage (rear), courtyard beside the bar (centre) and street plaza (front)',
       'Every block has an accessible WC; the courtyard block adds a baby-change room',
+      'Feature wall screens the toilets from the bar deck: timber fins, living green wall, backlit sign',
       'Street plaza with seating in front of the barbershop',
       'Keeps every Layout 2 advantage: bar by the wash exit and service yard, barbershop on the street',
     ],

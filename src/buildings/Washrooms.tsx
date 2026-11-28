@@ -1,5 +1,5 @@
 import { LAYOUT as L, rcx, rcz, rw, rd, type WashroomBlock } from '../config/layout'
-import { Block, Box, Cyl, Layer, Panel } from '../components/primitives'
+import { Ball, Block, Box, Cyl, Layer, Panel } from '../components/primitives'
 import { Planter } from '../objects/Trees'
 import { useSelectHandlers } from '../annotations/Hotspots'
 
@@ -180,6 +180,86 @@ export function Plaza() {
       </Layer>
       <Layer k="landscaping">
         <Planter x0={x0} x1={x1} z0={wc.rect.z0 + 0.1} z1={wc.rect.z0 + 0.9} h={0.45} shrubs={4} seed={12} />
+      </Layer>
+    </group>
+  )
+}
+
+/**
+ * Feature screen wall between the Chill & Grill deck and the courtyard
+ * washrooms: a 3.6 m concrete wall (taller than the washroom parapet, so the
+ * deck never sees the toilet block) dressed on the bar side with vertical
+ * timber fins, a living green wall framed in lime LED, a backlit DRIFT HUB
+ * sign and warm uplights rising from the deck planter.
+ */
+export function BarScreenWall() {
+  const wc = L.washrooms.find((w) => w.id === 'wc-court')
+  const sel = useSelectHandlers('bar')
+  if (!wc) return null
+  const b = L.bar
+  const barNorth = b.z1 <= wc.rect.z0 + 0.01
+  if (!barNorth && b.z0 < wc.rect.z1 - 0.01) return null
+  const gap0 = barNorth ? b.z1 : wc.rect.z1
+  const gap1 = barNorth ? wc.rect.z0 : b.z0
+  const x0 = b.x0, x1 = b.x1
+  const W = x1 - x0
+  const HW = 3.6
+  // local frame: wall along x, bar side faces local -z
+  const cx = (x0 + x1) / 2
+  const cz = (gap0 + gap1) / 2
+  const lx0 = -W / 2, lx1 = W / 2
+  const t0 = -0.12, t1 = 0.12 // core wall
+  const green = { a: -1.8, b: 1.8, y0: 0.75, y1: 2.85 }
+  const fins: number[] = []
+  for (let x = lx0 + 0.25; x < lx1 - 0.2; x += 0.16) if (x < green.a - 0.2 || x > green.b + 0.2) fins.push(x)
+  const leaves: [number, number, number][] = []
+  for (let y = green.y0 + 0.16; y < green.y1 - 0.1; y += 0.26)
+    for (let x = green.a + 0.18; x < green.b - 0.1; x += 0.26) {
+      const k = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
+      leaves.push([x + (k % 0.05), y, Math.abs(k % 1)])
+    }
+  const ups = [lx0 + 0.8, -2.6, 2.6, lx1 - 0.8].filter((x, i, a) => a.indexOf(x) === i)
+
+  return (
+    <group position={[cx, 0, cz]} rotation={[0, barNorth ? 0 : Math.PI, 0]} {...sel}>
+      <Layer k="buildings">
+        {/* concrete core + coping */}
+        <Block x0={lx0} x1={lx1} y0={0} y1={HW} z0={t0} z1={t1} m="concreteCharcoal" />
+        <Block x0={lx0 - 0.03} x1={lx1 + 0.03} y0={HW} y1={HW + 0.08} z0={t0 - 0.12} z1={t1 + 0.03} m="blackMetal" />
+        {/* warm LED wash under the coping lip */}
+        <Box size={[W - 0.2, 0.03, 0.03]} pos={[0, HW - 0.03, t0 - 0.1]} m="ledWarm" cast={false} />
+        {/* west end: steel end plate with a lime LED line */}
+        <Block x0={lx0 - 0.04} x1={lx0} y0={0} y1={HW} z0={t0 - 0.06} z1={t1} m="blackMetal" />
+        <Box size={[0.03, HW - 0.4, 0.03]} pos={[lx0 - 0.05, HW / 2, t0 - 0.02]} m="ledLime" cast={false} />
+        {/* vertical timber fins either side of the green wall */}
+        {fins.map((x) => <Block key={x} x0={x - 0.025} x1={x + 0.025} y0={0.62} y1={HW - 0.15} z0={t0 - 0.09} z1={t0} m="timber" />)}
+        {/* living wall: dark backing, foliage cushions, lime LED frame */}
+        <Block x0={green.a} x1={green.b} y0={green.y0} y1={green.y1} z0={t0 - 0.05} z1={t0} m="cladBlack" />
+        {[[green.a, green.b, green.y1, green.y1 + 0.04], [green.a, green.b, green.y0 - 0.04, green.y0]].map(([a, c, y0, y1], i) => (
+          <Block key={i} x0={a - 0.04} x1={c + 0.04} y0={y0} y1={y1} z0={t0 - 0.2} z1={t0 - 0.05} m="blackMetal" />
+        ))}
+        {[green.a - 0.04, green.b].map((x) => <Block key={x} x0={x} x1={x + 0.04} y0={green.y0} y1={green.y1} z0={t0 - 0.2} z1={t0 - 0.05} m="blackMetal" />)}
+        <Box size={[green.b - green.a + 0.1, 0.025, 0.025]} pos={[0, green.y1 + 0.05, t0 - 0.2]} m="ledLime" cast={false} />
+        {/* backlit tagline above the green wall */}
+        <Panel w={3.0} h={0.7} pos={[0, green.y1 + 0.42, t0 - 0.03]} rot={[0, Math.PI, 0]} m="signWall" depth={0.03} />
+      </Layer>
+      <Layer k="landscaping">
+        {leaves.map(([x, y, k], i) => (
+          <Box key={i} size={[0.3, 0.3, 0.16 + k * 0.08]} pos={[x, y, t0 - 0.1 - k * 0.04]} m={i % 5 === 0 ? 'foliageLight' : i % 3 === 0 ? 'foliageDark' : 'foliage'} cast={false} />
+        ))}
+        {/* trailing clumps for depth */}
+        {leaves.filter((_, i) => i % 4 === 1).map(([x, y, k], i) => (
+          <Ball key={`b${i}`} r={0.16 + k * 0.08} pos={[x + 0.1, y - 0.05, t0 - 0.24]} scale={[1, 0.8, 0.6]} m={i % 2 ? 'foliageLight' : 'foliage'} />
+        ))}
+      </Layer>
+      <Layer k="interior">
+        {/* uplights in front of the fins */}
+        {ups.map((x) => (
+          <group key={x}>
+            <Box size={[0.14, 0.06, 0.1]} pos={[x, 0.65, t0 - 0.16]} m="blackMetal" />
+            <Box size={[0.1, 0.012, 0.06]} pos={[x, 0.685, t0 - 0.16]} m="ledWarm" cast={false} />
+          </group>
+        ))}
       </Layer>
     </group>
   )
