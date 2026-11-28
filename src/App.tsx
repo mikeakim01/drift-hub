@@ -7,6 +7,7 @@ import { useStore, IS_MOBILE } from './state/store'
 import { TopBar } from './ui/TopBar'
 import { LayersPanel, InfoPanel, HelpPanel, WalkPad } from './ui/Panels'
 import { SitePlan } from './ui/SitePlan'
+import { LayoutPicker } from './ui/LayoutPicker'
 import { TourOverlay } from './ui/TourOverlay'
 import { CineOverlay } from './ui/CineOverlay'
 import { OverlayLayer } from './annotations/overlay'
@@ -47,6 +48,7 @@ export default function App() {
       <LayersPanel />
       <InfoPanel />
       <SitePlan />
+      <LayoutPicker />
       <WalkPad />
       <HelpPanel />
       <TourOverlay />

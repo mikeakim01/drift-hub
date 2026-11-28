@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { VIEW_LIST, type ViewId } from '../config/views'
 import { useStore } from '../state/store'
 import { Icon } from './Icon'
+import { ACTIVE_PLAN } from '../config/plans'
 
 const MAIN: ViewId[] = ['iso', 'bird', 'street', 'top', 'front', 'side']
 const SHORT: Partial<Record<ViewId, string>> = { iso: 'Iso', bird: "Bird's-eye", street: 'Street', top: 'Plan', front: 'Front', side: 'Side' }
@@ -62,6 +63,9 @@ export function TopBar() {
         </button>
         <button className="pill" onClick={() => setTime(time === 'day' ? 'night' : 'day')} title="Toggle daylight / night">
           <Icon name={time === 'day' ? 'sun' : 'moon'} /> <span>{time === 'day' ? 'Day' : 'Night'}</span>
+        </button>
+        <button className={`pill layout-btn ${panels.layouts ? 'on' : ''}`} onClick={() => togglePanel('layouts')} title="Choose a site layout">
+          <Icon name="grid" /> <span>Layout</span><b className="lb-num">{ACTIVE_PLAN.id}</b>
         </button>
         <button className={`pill icon ${panels.layers ? 'on' : ''}`} onClick={() => togglePanel('layers')} title="Layers">
           <Icon name="layers" />

@@ -144,8 +144,8 @@ interface WalkPath { pts: V3[]; speed?: number; loop?: boolean; pose?: 'walk' | 
 function walkPaths(): WalkPath[] {
   const sp = L.pedestrianSpine
   const paths: WalkPath[] = [
-    { pts: [[rcx(sp) + 0.5, 0.15, L.site.z1 - 0.5], [rcx(sp) + 0.5, 0.15, L.sim.z1 + 0.8]], offset: 0 },
-    { pts: [[rcx(sp) - 0.6, 0.15, L.sim.z1 + 1.5], [rcx(sp) - 0.6, 0.15, L.site.z1 - 1.2]], offset: 7 },
+    { pts: [[rcx(sp) + 0.5, 0.15, L.site.z1 - 0.5], [rcx(sp) + 0.5, 0.15, L.stack[0].z1 + 0.8]], offset: 0 },
+    { pts: [[rcx(sp) - 0.6, 0.15, L.stack[0].z1 + 1.5], [rcx(sp) - 0.6, 0.15, L.site.z1 - 1.2]], offset: 7 },
     { pts: [[rcx(L.median), 0.15, L.median.z1 - 2], [rcx(L.median), 0.15, rcz(L.crossWalk)], [L.centerLane.x0, 0.15, rcz(L.crossWalk)], [L.centerLane.x1 - 0.2, 0.08, (ZEBRA.z0 + ZEBRA.z1) / 2], [L.barber.x0 - 0.5, 0.15, (ZEBRA.z0 + ZEBRA.z1) / 2]], offset: 3 },
     { pts: [[L.site.x0 - 28, 0.15, L.sidewalk.z0 + 0.9], [L.site.x1 + 28, 0.15, L.sidewalk.z0 + 0.9]], loop: true, offset: 10 },
     { pts: [[L.site.x1 + 26, 0.15, L.sidewalk.z0 + 1.7], [L.site.x0 - 26, 0.15, L.sidewalk.z0 + 1.7]], loop: true, offset: 30, speed: 1.1 },
@@ -153,7 +153,7 @@ function walkPaths(): WalkPath[] {
   ]
   if (L.garage) {
     const G = L.garage
-    paths.push({ pts: [[rcx(sp) - 0.3, 0.15, L.sim.z1 + 2.5], [rcx(G.walkway), 0.15, L.sim.z1 - 0.5], [rcx(G.walkway), 0.15, rcz(G.reception)], [G.reception.x0 + 0.4, 0.15, rcz(G.reception)]], offset: 5 })
+    paths.push({ pts: [[rcx(sp) - 0.3, 0.15, L.stack[0].z1 + 2.5], [rcx(G.walkway), 0.15, L.stack[0].z1 - 0.5], [rcx(G.walkway), 0.15, rcz(G.reception)], [G.reception.x0 + 0.4, 0.15, rcz(G.reception)]], offset: 5 })
     paths.push({ pts: [[G.apron.x0 + 9, 0.03, rcz(G.apron) - 0.8], [G.path.x0 + 0.3, 0.15, rcz(G.path) - 0.8], [rcx(G.walkway), 0.15, rcz(G.path) - 0.8], [rcx(G.walkway), 0.15, rcz(G.reception)]], offset: 11, speed: 1.15 })
   }
   return paths

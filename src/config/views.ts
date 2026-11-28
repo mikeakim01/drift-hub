@@ -21,6 +21,7 @@ export type ViewId =
   | 'ext-garage'
   | 'interior-garage'
   | 'interior-lab'
+  | 'ext-wc'
 
 export type V3 = [number, number, number]
 
@@ -70,7 +71,7 @@ const list: CameraView[] = [
   { id: 'ext-carwash', label: 'Car wash', group: 'facility', pos: [L.carWash.x0 - 3, 6.5, L.carWash.z1 + 15], target: [rcx(L.carWash), 2.6, rcz(L.carWash)], fov: 45 },
   { id: 'ext-sim', label: 'Sim lounge', group: 'facility', pos: [L.pedestrianSpine.x0 - 7, 8, L.sim.z1 + 10], target: [rcx(L.sim), 2.2, rcz(L.sim)], fov: 45 },
   { id: 'ext-barber', label: 'Barbershop', group: 'facility', pos: [L.centerLane.x0, 3.2, L.barber.z1 + 6.5], target: [rcx(L.barber), 2.0, rcz(L.barber)], fov: 50 },
-  { id: 'ext-bar', label: 'Chill & Grill', group: 'facility', pos: [L.bar.x0 - 8, 7.5, L.bar.z1 + 9], target: [rcx(L.bar), 1.4, rcz(L.bar)], fov: 48 },
+  { id: 'ext-bar', label: 'Chill & Grill', group: 'facility', pos: [L.bar.x0 - 9, 8.5, L.bar.z1 + 5], target: [rcx(L.bar), 1.4, rcz(L.bar)], fov: 50 },
   { id: 'ext-parking', label: 'Parking', group: 'facility', pos: [-W / 2 - 5, 11, L.site.z1 + 9], target: [(L.westRow.x0 + L.eastRow.x1) / 2, 0, rcz(L.westRow)], fov: 48 },
   ...(G
     ? ([
@@ -83,6 +84,11 @@ const list: CameraView[] = [
           pos: [G.lab.x0 + 0.9, 1.75, G.lab.z1 - 0.6], target: [G.lab.x1 - 2.2, 1.1, G.lab.z0 + 1.4], fov: 64,
         },
         { id: 'ext-garage', label: 'Garage', group: 'facility', pos: [rcx(L.westLane), 6.5, L.carWash.z0 + 2.5], target: [rcx(G.workshop) + 1, 2.0, rcz(G.workshop) + 1], fov: 56 },
+      ] as CameraView[])
+    : []),
+  ...(L.washrooms.length
+    ? ([
+        { id: 'ext-wc', label: 'Washrooms', group: 'facility', pos: [L.centerLane.x0 + 1, 9, rcz(L.washrooms[0].rect) + 3], target: [rcx(L.washrooms[0].rect) - 1, 1.4, rcz(L.washrooms[0].rect)], fov: 48 },
       ] as CameraView[])
     : []),
   { id: 'ext-service', label: 'Service yard', group: 'facility', pos: [L.serviceYard.x0 - 9, 10, L.serviceYard.z1 + 9], target: [rcx(L.serviceYard), 1.2, rcz(L.serviceYard)], fov: 45 },

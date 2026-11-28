@@ -1,5 +1,5 @@
 import { LAYOUT as L, rcx } from '../config/layout'
-import { SITE, type VehicleType } from '../config/site'
+import { type VehicleType } from '../config/site'
 import { bayAz } from '../config/views'
 import { Vehicle } from './Vehicle'
 import { M } from '../materials/materials'
@@ -17,7 +17,7 @@ const PARKED: Parked[] = [
   { bay: 'E4', type: 'hatch', color: '#2b3a55' },
   { bay: 'E5', type: 'sedan', color: '#4a4e55' },
 ]
-if (PARKED.length > SITE.maxParkingSpaces) throw new Error('Scenario exceeds parking cap')
+if (PARKED.length > L.parkingCap) throw new Error('Scenario exceeds parking cap')
 
 const foamGeo = new THREE.IcosahedronGeometry(1, 2)
 /** snow-foam clumps hugging the body: hood, roof, boot and both flanks */

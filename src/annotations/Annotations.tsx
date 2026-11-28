@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { useMemo } from 'react'
 import { LAYOUT as L, rcx, rcz, rw, rd } from '../config/layout'
-import { STANDARDS as S, SITE } from '../config/site'
+import { STANDARDS as S } from '../config/site'
 import { ZEBRA } from '../site/Circulation'
 import { useStore } from '../state/store'
 import { Anchor } from './overlay'
@@ -23,7 +23,7 @@ export const LABELS: { text: string; pos: V3; kind?: 'zone' | 'flow' | 'note' }[
   { text: 'INBOUND LANE ↑', pos: [rcx(L.westLane), 0.4, rcz(L.westRow) - 1], kind: 'flow' },
   { text: 'OUTBOUND LANE ↓', pos: [rcx(L.centerLane), 0.4, rcz(L.eastRow) - 3], kind: 'flow' },
   { text: 'REAR BYPASS · SERVICE · EMERGENCY →', pos: [(L.westLane.x0 + L.rearLane.x1) / 2, 0.4, rcz(L.rearLane) + 0.6], kind: 'flow' },
-  { text: `PARKING · ${L.bays.length} BAYS (MAX ${SITE.maxParkingSpaces})`, pos: [rcx(L.median), 0.5, rcz(L.westRow) + 2.4], kind: 'zone' },
+  { text: `PARKING · ${L.bays.length} BAYS (MAX ${L.parkingCap})`, pos: [rcx(L.median), 0.5, rcz(L.westRow) + 2.4], kind: 'zone' },
   { text: 'ACCESSIBLE', pos: [rcx(L.eastRow), 0.4, acc?.z ?? 2], kind: 'note' },
   { text: 'VACUUM', pos: [rcx(L.median), 1.6, (vac?.z ?? 5) + 0.9], kind: 'note' },
   { text: 'ZEBRA', pos: [rcx(L.centerLane), 0.4, (ZEBRA.z0 + ZEBRA.z1) / 2], kind: 'note' },
@@ -35,6 +35,8 @@ export const LABELS: { text: string; pos: V3; kind?: 'zone' | 'flow' | 'note' }[
   { text: 'CHILL & GRILL', pos: [rcx(L.bar), 4.2, rcz(L.bar) + 1.5], kind: 'zone' },
   { text: 'GRILL · STAFF ONLY', pos: [L.bar.x1 - 1.2, 2.4, L.bar.z0 + 1.6], kind: 'note' },
   { text: 'SERVICE YARD', pos: [rcx(L.serviceYard), 3.3, rcz(L.serviceYard)], kind: 'zone' },
+  ...L.washrooms.map((w) => ({ text: w.id === 'wc-court' ? 'WASHROOMS · L / G / ACC / BABY' : 'WC', pos: [rcx(w.rect), 4.2, rcz(w.rect)] as V3, kind: 'zone' as const })),
+  ...(L.forecourt && L.plan.washrooms ? [{ text: 'STREET PLAZA', pos: [(L.forecourt.x0 + L.washrooms.find((w) => w.id === 'wc-plaza')!.rect.x0) / 2, 0.5, rcz(L.forecourt)] as V3, kind: 'zone' as const }] : []),
   { text: 'STREET · LEFT-HAND TRAFFIC →', pos: [-6, 0.3, rcz(L.street) + 1.6], kind: 'flow' },
   ...(L.garage
     ? ([
@@ -43,7 +45,7 @@ export const LABELS: { text: string; pos: V3; kind?: 'zone' | 'flow' | 'note' }[
         { text: 'CUSTOMER PATH', pos: [rcx(L.garage.path), 0.5, rcz(L.garage.path)], kind: 'flow' },
         { text: '3D PRINT LAB', pos: [rcx(L.garage.lab), 4.8, rcz(L.garage.lab)], kind: 'zone' },
         { text: 'GARAGE RECEPTION', pos: [rcx(L.garage.reception), 4.8, rcz(L.garage.reception)], kind: 'zone' },
-        { text: 'CUSTOMER WALKWAY', pos: [rcx(L.garage.walkway), 0.5, -9.5], kind: 'flow' },
+        { text: 'CUSTOMER WALKWAY', pos: [rcx(L.garage.walkway), 0.5, rcz(L.garage.walkway)], kind: 'flow' },
       ] as typeof LABELS)
     : []),
 ]

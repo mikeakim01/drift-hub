@@ -54,7 +54,7 @@ interface State {
   goView: (v: ViewId) => void
   selected: FacilityId | null
   select: (f: FacilityId | null) => void
-  panels: { layers: boolean; plan: boolean; help: boolean }
+  panels: { layers: boolean; plan: boolean; help: boolean; layouts: boolean }
   togglePanel: (p: keyof State['panels']) => void
   /** animated walkers + drifting car (continuous rendering) */
   live: boolean
@@ -98,7 +98,7 @@ export const useStore = create<State>((set) => ({
   goView: (view) => set((s) => ({ view, viewNonce: s.viewNonce + 1, nav: 'orbit' })),
   selected: null,
   select: (selected) => set({ selected }),
-  panels: { layers: false, plan: typeof window === 'undefined' || window.innerWidth > 900, help: false },
+  panels: { layers: false, plan: typeof window === 'undefined' || window.innerWidth > 900, help: false, layouts: false },
   togglePanel: (p) => set((s) => ({ panels: { ...s.panels, [p]: !s.panels[p] } })),
   live: true,
   setLive: (live) => set({ live }),

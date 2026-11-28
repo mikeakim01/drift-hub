@@ -45,8 +45,8 @@ export const CINE_MOVES: CineMove[] = [
   },
   {
     name: 'Spine walk', dur: 26, fov: 56,
-    pos: [[rcx(sp), 1.75, L.site.z1 + 1.5], [rcx(sp) - 0.3, 1.75, rcz(L.bar)], [rcx(sp), 1.75, L.barber.z0]],
-    look: [[rcx(sp) + 1, 1.7, L.site.z1 - 8], [rcx(sp) + 2, 1.6, L.barber.z1], [rcx(sp), 1.7, L.sim.z0]],
+    pos: [[rcx(sp), 1.75, L.site.z1 + 1.5], [rcx(sp) - 0.3, 1.75, rcz(L.stack[2])], [rcx(sp), 1.75, L.stack[1].z0]],
+    look: [[rcx(sp) + 1, 1.7, L.site.z1 - 8], [rcx(sp) + 2, 1.6, L.stack[1].z1], [rcx(sp), 1.7, L.stack[0].z0]],
   },
   {
     name: 'Chill & Grill', dur: 24, fov: 50,

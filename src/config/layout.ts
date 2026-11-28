@@ -1,4 +1,5 @@
 import { SITE, STANDARDS as S, GARAGE } from './site'
+import { ACTIVE_PLAN, PLANS, type SitePlanOption, type EastBuilding } from './plans'
 
 /** Axis-aligned plan rectangle in site coordinates (x: west→east, z: rear→street). */
 export interface Rect {
@@ -50,6 +51,16 @@ export interface GarageLayout {
   walkway: Rect
 }
 
+export interface WashroomBlock {
+  id: string
+  name: string
+  rect: Rect
+  /** side the doors face */
+  door: 'west' | 'south'
+  /** room labels, left to right as you face the doors */
+  rooms: ('LADIES' | 'GENTS' | 'ACCESSIBLE' | 'BABY' | 'STAFF')[]
+}
+
 export interface SiteLayout {
   width: number
   /** full plot depth incl. garage extension */
@@ -86,6 +97,16 @@ export interface SiteLayout {
   sidewalk: Rect
   street: Rect
   garage: GarageLayout | null
+  /** which site plan option produced this layout */
+  plan: SitePlanOption
+  /** parking cap for this plan */
+  parkingCap: number
+  /** washroom blocks (empty if the plan has none) */
+  washrooms: WashroomBlock[]
+  /** east buildings from the rear boundary to the street */
+  stack: Rect[]
+  /** paved forecourt in front of the street-front building (null if none) */
+  forecourt: Rect | null
   warnings: string[]
 }
 
@@ -96,7 +117,9 @@ export interface SiteLayout {
  * bypass + service) → centre lane (southbound) → OUT. The car wash is a
  * west-to-east drive-through between the two lanes.
  */
-export function computeLayout(width: number = SITE.width, depth: number = SITE.depth): SiteLayout {
+export function computeLayout(width: number = SITE.width, depthIn?: number, plan: SitePlanOption = ACTIVE_PLAN): SiteLayout {
+  const depth = depthIn ?? plan.depth ?? SITE.depth
+  const cap = plan.maxParking ?? SITE.maxParkingSpaces
   const warnings: string[] = []
   const s = SITE.setback
   const extD = GARAGE.enabled ? GARAGE.depth : 0
@@ -135,7 +158,7 @@ export function computeLayout(width: number = SITE.width, depth: number = SITE.d
   const accLen = S.accessibleBayWidth + S.accessibleTransferZone
   let eastCount = rowAvail >= accLen ? 1 + Math.floor((rowAvail - accLen) / S.bayWidth) : 0
   let westCount = Math.floor(rowAvail / S.bayWidth)
-  while (eastCount + westCount > SITE.maxParkingSpaces) {
+  while (eastCount + westCount > cap) {
     if (westCount >= eastCount) westCount--
     else eastCount--
   }
@@ -160,15 +183,29 @@ export function computeLayout(width: number = SITE.width, depth: number = SITE.d
     z += S.bayWidth
   }
   const westRow = rect(wr0, wr1, rowStart, z)
-  if (bays.length > SITE.maxParkingSpaces) throw new Error('Parking cap exceeded')
-  if (bays.length < SITE.maxParkingSpaces) warnings.push(`Only ${bays.length} bays fit (target ${SITE.maxParkingSpaces}). Increase plot depth.`)
+  if (bays.length > cap) throw new Error('Parking cap exceeded')
+  if (bays.length < cap && !plan.maxParking) warnings.push(`Only ${bays.length} bays fit (target ${cap}). Increase plot depth.`)
 
   // ---- East (pedestrian) zone ----
   const serviceYard = rect(cl1, bx0, inner.z0, inner.z0 + S.serviceYardDepth)
   const walk = extD ? GARAGE.walkway : 0
-  const sim = rect(bx0 + walk, bx1, inner.z0, inner.z0 + S.simDepth)
-  const barber = rect(bx0, bx1, sim.z1 + S.buildingGap, sim.z1 + S.buildingGap + S.barberDepth)
-  const bar = rect(bx0, bx1, barber.z1 + S.buildingGap, inner.z1)
+  // Stack the east buildings rear → street in the plan's order. Sim lounge and
+  // barbershop have fixed depths; the Chill & Grill takes what is left. The
+  // rear building steps east to make room for the garage customer walkway.
+  const frontZ = inner.z1 - plan.forecourt
+  const fixed: Record<EastBuilding, number> = { sim: S.simDepth, barber: S.barberDepth, bar: 0, wc: 6.6 }
+  const used = plan.stack.reduce((a, k) => a + fixed[k], 0) + S.buildingGap * (plan.stack.length - 1)
+  const barDepth = frontZ - inner.z0 - used
+  const placed = {} as Record<EastBuilding, Rect>
+  let ez = inner.z0
+  plan.stack.forEach((k, i) => {
+    const d = k === 'bar' ? barDepth : fixed[k]
+    placed[k] = rect(bx0 + (i === 0 ? walk : 0), bx1, ez, ez + d)
+    ez += d + S.buildingGap
+  })
+  const { sim, barber, bar } = placed
+  const stack = plan.stack.map((k) => placed[k])
+  const forecourt = plan.forecourt > 0 ? rect(bx0, inner.x1, frontZ, main.z1) : null
   if (rd(bar) < 7) warnings.push(`Chill & Grill only ${rd(bar).toFixed(1)} m deep (min 7 m). Increase plot depth.`)
 
   // ---- Garage (rear strip behind the car wash) ----
@@ -177,7 +214,8 @@ export function computeLayout(width: number = SITE.width, depth: number = SITE.d
     if (extD < 11) warnings.push(`Garage strip only ${extD} m deep (min 11 m: 7 m bays + 4 m apron).`)
     const zone = rect(inner.x0, inner.x1, site.z0 + s, main.z0)
     const apronZ0 = main.z0 + s - GARAGE.apron
-    const workshop = rect(inner.x0, bx0 - 0.4, zone.z0, apronZ0)
+    const wcW = plan.washrooms ? 3.4 : 0
+    const workshop = rect(inner.x0, bx0 - 0.4 - wcW, zone.z0, apronZ0)
     const widths: [GarageBayId, string, number][] = [['tyre', 'TYRES', 6.0], ['engine', 'ENGINE', 6.5], ['custom', 'CUSTOM', 7.0]]
     const bays: GarageBay[] = []
     let gx = workshop.x0
@@ -196,8 +234,19 @@ export function computeLayout(width: number = SITE.width, depth: number = SITE.d
       path: rect(gx, bx0, apronZ0, main.z0 + s),
       lab: rect(ex0, inner.x1, zone.z0, recZ0 - 0.4),
       reception: rect(ex0, inner.x1, recZ0, zone.z1 + 0.1),
-      walkway: rect(bx0, bx0 + walk, apronZ0, sim.z1),
+      walkway: rect(bx0, bx0 + walk, apronZ0, stack[0].z1),
     }
+  }
+
+  // ---- Washrooms (plans that ask for them) ----
+  const washrooms: WashroomBlock[] = []
+  if (plan.washrooms) {
+    if (placed.wc) washrooms.push({ id: 'wc-court', name: 'Courtyard washrooms', rect: placed.wc, door: 'west', rooms: ['LADIES', 'GENTS', 'ACCESSIBLE', 'BABY'] })
+    if (forecourt && rd(forecourt) >= 4.5) {
+      const z0 = forecourt.z0 + 0.4
+      washrooms.push({ id: 'wc-plaza', name: 'Street plaza washrooms', rect: rect(inner.x1 - 3.4, inner.x1, z0, Math.min(z0 + 4.6, inner.z1)), door: 'west', rooms: ['LADIES', 'GENTS', 'ACCESSIBLE'] })
+    }
+    if (garage) washrooms.push({ id: 'wc-garage', name: 'Garage washrooms & shower', rect: rect(garage.workshop.x1 + 0.15, bx0 - 0.4, garage.zone.z0, garage.workshop.z1), door: 'south', rooms: ['STAFF', 'ACCESSIBLE'] })
   }
 
   return {
@@ -227,11 +276,19 @@ export function computeLayout(width: number = SITE.width, depth: number = SITE.d
     sidewalk: rect(site.x0 - 30, site.x1 + 30, site.z1, site.z1 + 2.5),
     street: rect(site.x0 - 30, site.x1 + 30, site.z1 + 2.5, site.z1 + 10.5),
     garage,
+    plan,
+    parkingCap: cap,
+    washrooms,
+    stack,
+    forecourt,
     warnings,
   }
 }
 
-/** The active layout. Recomputed from SITE at module load. */
+/** The active layout. Recomputed from SITE and the chosen plan at module load. */
 export const LAYOUT = computeLayout()
+
+/** Every plan option, for side-by-side comparison in the layout picker. */
+export const ALL_LAYOUTS = PLANS.map((p) => computeLayout(SITE.width, undefined, p))
 
 export const area = (r: Rect) => rw(r) * rd(r)

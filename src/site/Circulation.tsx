@@ -27,12 +27,15 @@ export function Circulation() {
       <Block x0={L.median.x0} x1={L.median.x1} y0={0} y1={WALK} z0={L.median.z0} z1={L.frontPlanter.z0} m="paving" cast={false} />
       <Block x0={L.westLane.x1} x1={L.centerLane.x0} y0={0} y1={WALK} z0={L.crossWalk.z0} z1={L.crossWalk.z1} m="paving" cast={false} />
       {/* pedestrian spine (+ strip to building line) */}
-      <Block x0={L.pedestrianSpine.x0} x1={L.sim.x0} y0={0} y1={WALK} z0={L.pedestrianSpine.z0} z1={s.z1} m="paving" cast={false} />
+      <Block x0={L.pedestrianSpine.x0} x1={L.stack[0].x0} y0={0} y1={WALK} z0={L.pedestrianSpine.z0} z1={s.z1} m="paving" cast={false} />
       {/* crossing landing through the buffer */}
       <Block x0={L.vehicleBuffer.x0} x1={L.vehicleBuffer.x1} y0={0} y1={WALK} z0={ZEBRA.z0} z1={ZEBRA.z1} m="paving" cast={false} />
       {/* gaps between east buildings */}
-      <Block x0={L.sim.x0} x1={L.sim.x1} y0={0} y1={WALK} z0={L.sim.z1} z1={L.barber.z0} m="pavingDark" cast={false} />
-      <Block x0={L.barber.x0} x1={L.barber.x1} y0={0} y1={WALK} z0={L.barber.z1} z1={L.bar.z0} m="pavingDark" cast={false} />
+      {L.stack.slice(1).map((r, i) => (
+        <Block key={i} x0={r.x0} x1={r.x1} y0={0} y1={WALK} z0={L.stack[i].z1} z1={r.z0} m="pavingDark" cast={false} />
+      ))}
+      {/* street forecourt in front of the street-facing building */}
+      {L.forecourt && <Block x0={L.forecourt.x0} x1={L.forecourt.x1} y0={0} y1={WALK} z0={L.forecourt.z0} z1={L.forecourt.z1} m="paving" cast={false} />}
       {/* buffer planter kerbs (planting added in Landscaping) */}
       {buffSegs.map(([a, b], i) => (
         <group key={i}>

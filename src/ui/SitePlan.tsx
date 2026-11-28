@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { LAYOUT as L, rw, rd, rcx, rcz, type Rect } from '../config/layout'
 import { FACILITIES, type FacilityId } from '../config/facilities'
-import { SITE } from '../config/site'
 import { ZEBRA } from '../site/Circulation'
 import { useStore, cameraTelemetry } from '../state/store'
 import { Icon } from './Icon'
@@ -51,7 +50,7 @@ export function SitePlan() {
   return (
     <aside className="panel plan-panel">
       <div className="panel-head">
-        <h3>Site plan <small>{rw(s).toFixed(0)} × {rd(s).toFixed(0)} m · {L.bays.length}/{SITE.maxParkingSpaces} bays</small></h3>
+        <h3>Site plan <small>{rw(s).toFixed(0)} × {rd(s).toFixed(0)} m · {L.bays.length}/{L.parkingCap} bays</small></h3>
         <button className="x" onClick={() => toggle('plan')}><Icon name="close" /></button>
       </div>
       <svg viewBox={vb} className="plan-svg">
@@ -66,7 +65,8 @@ export function SitePlan() {
         ))}
         <R r={{ x0: L.median.x0, x1: L.median.x1, z0: L.median.z0, z1: L.frontPlanter.z0 }} cls="pl-ped" />
         <R r={{ x0: L.westLane.x1, x1: L.centerLane.x0, z0: L.crossWalk.z0, z1: L.crossWalk.z1 }} cls="pl-ped" />
-        <R r={{ x0: L.pedestrianSpine.x0, x1: L.sim.x0, z0: L.pedestrianSpine.z0, z1: s.z1 }} cls="pl-ped" />
+        <R r={{ x0: L.pedestrianSpine.x0, x1: L.stack[0].x0, z0: L.pedestrianSpine.z0, z1: s.z1 }} cls="pl-ped" />
+        {L.forecourt && <R r={L.forecourt} cls="pl-ped" />}
         <R r={{ x0: L.centerLane.x0, x1: L.vehicleBuffer.x1, z0: ZEBRA.z0, z1: ZEBRA.z1 }} cls="pl-zebra" />
         <R r={L.vehicleBuffer} cls="pl-green" />
         <R r={L.frontPlanter} cls="pl-green" />
@@ -75,6 +75,7 @@ export function SitePlan() {
         <R r={L.barber} cls="pl-bld barber" id="barber" label="BARBER" />
         <R r={L.bar} cls="pl-bld bar" id="bar" label="CHILL & GRILL" />
         <R r={L.serviceYard} cls="pl-bld service" id="service" label="SERVICE" />
+        {L.washrooms.map((w) => <R key={w.id} r={w.rect} cls="pl-bld wc" id="wc" label="WC" />)}
         <g className="clickable" onClick={() => { select('parking'); goView('ext-parking') }}>
           <text x={rcx(L.median)} y={rcz(L.westRow)} className="pl-label small">P · {L.bays.length}</text>
         </g>

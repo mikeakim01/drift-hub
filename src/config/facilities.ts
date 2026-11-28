@@ -1,8 +1,8 @@
 import { LAYOUT, rw, rd, rcx, rcz, area, type Rect } from './layout'
-import { STANDARDS as S, SITE, GARAGE } from './site'
+import { STANDARDS as S, GARAGE } from './site'
 import type { ViewId } from './views'
 
-export type FacilityId = 'carwash' | 'garage' | 'lab' | 'sim' | 'barber' | 'bar' | 'parking' | 'service'
+export type FacilityId = 'carwash' | 'garage' | 'lab' | 'sim' | 'barber' | 'bar' | 'parking' | 'service' | 'wc'
 
 export interface Facility {
   id: FacilityId
@@ -201,7 +201,7 @@ export const FACILITIES: Record<FacilityId, Facility> = {
     name: 'Parking & Circulation',
     tag: 'PARK',
     accent: '#ffffff',
-    description: `Exactly ${L.bays.length} marked bays (cap ${SITE.maxParkingSpaces}) on a one-way clockwise loop. Entry and exit are separate left turns from the street, and the rear lane doubles as a car-wash bypass and service route.`,
+    description: `Exactly ${L.bays.length} marked bays (cap ${L.parkingCap}) on a one-way clockwise loop. Entry and exit are separate left turns from the street, and the rear lane doubles as a car-wash bypass and service route.`,
     features: [
       `${L.bays.length} bays (2.5 × 5.0 m) incl. 1 accessible bay with 1.2 m transfer zone`,
       '6.0 m one-way lanes allow single-movement 90° parking',
@@ -211,7 +211,7 @@ export const FACILITIES: Record<FacilityId, Facility> = {
       'Vacuum pedestals serve bays E2 and E3',
     ],
     specs: [
-      ['Bays', `${L.bays.length} / ${SITE.maxParkingSpaces} max`],
+      ['Bays', `${L.bays.length} / ${L.parkingCap} max`],
       ['Lane widths', `${m(S.oneWayLane)} / ${m(S.rearLane)} rear`],
       ['Bay size', `${m(S.bayWidth)} × ${m(S.bayDepth)}`],
       ['Gate widths', `${m(S.oneWayLane)} IN / ${m(S.oneWayLane)} OUT`],
@@ -243,6 +243,32 @@ export const FACILITIES: Record<FacilityId, Facility> = {
     rect: L.serviceYard,
     exteriorView: 'ext-service',
   },
+  wc: (() => {
+    const W = L.washrooms
+    const r = W[0]?.rect ?? L.serviceYard
+    const rooms = W.reduce((a, w) => a + w.rooms.length, 0)
+    return {
+      id: 'wc' as const,
+      name: 'Washrooms',
+      tag: 'WC',
+      accent: '#7fd6ff',
+      description: `${W.length} washroom blocks spread across the site, so no customer is more than a short walk from a toilet: ${W.map((w) => w.name.toLowerCase()).join(', ')}.`,
+      features: [
+        ...W.map((w) => `${w.name}: ${w.rooms.map((k) => k.toLowerCase().replace('baby', 'baby change').replace('staff', 'staff WC + shower')).join(', ')}`),
+        'Accessible WC with grab rails in every block',
+        'Ladies and gents rooms with cubicles, basins and mirrors',
+        'Lime-lit entrances and canopies, visible at night',
+      ],
+      specs: [
+        ['Blocks', `${W.length}`],
+        ['Rooms', `${rooms}`],
+        ['Total area', `${Math.round(W.reduce((a, w) => a + area(w.rect), 0))} m²`],
+      ] as [string, string][],
+      anchor: [rcx(r), 5.0, rcz(r)] as [number, number, number],
+      rect: r,
+      exteriorView: 'ext-wc' as ViewId,
+    }
+  })(),
 }
 
-export const FACILITY_LIST = Object.values(FACILITIES).filter((f) => (f.id !== 'garage' && f.id !== 'lab') || L.garage)
+export const FACILITY_LIST = Object.values(FACILITIES).filter((f) => ((f.id !== 'garage' && f.id !== 'lab') || L.garage) && (f.id !== 'wc' || L.washrooms.length > 0))

@@ -76,6 +76,19 @@ Cars come in from the street, use the one-way loop, then the rear lane, and stop
 * **Live animation** (Layers panel): walking people. Turn it off to save battery, and the scene renders only on demand.
 * **Day/Night**, plus **render quality** (High adds bloom and MSAA; Balanced is lighter for tablets).
 
+### Site layouts
+
+The **Layout** button switches between three site plans. All three share the same brief.
+
+* **Layout 1, Street-front bar.** The original plan. The Chill & Grill sits on the street with the sim lounge at the back. 40 × 43 m plot, 10 bays.
+* **Layout 2, Courtyard hub (recommended, the default).** The Chill & Grill sits at the heart of the site, beside the wash exit, garage reception and service yard. The sim lounge is in the middle, and the glazed barbershop takes the street corner with a 1 m forecourt. 40 × 43 m plot, 10 bays.
+* **Layout 3, Hub + parking.** Layout 2 on a plot 11 m deeper (40 × 54 m). It has 18 bays (cap 20) and three washroom blocks:
+  * Garage: staff WC with shower, plus an accessible WC
+  * Courtyard, between the bar and the sim lounge: ladies, gents, accessible and baby change
+  * Street plaza with seating: ladies, gents and accessible
+
+Your choice is saved in the browser. You can also link straight to a plan with `#plan=1`, `#plan=2` or `#plan=3`. Plans are defined in `src/config/plans.ts`: the east-side building order, forecourt width, plot depth, parking cap and washrooms. The layout engine derives everything else.
+
 ### Mobile
 
 Phones are fully supported in both portrait and landscape:

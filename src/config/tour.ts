@@ -34,7 +34,7 @@ export const SHOTS: Shot[] = [
     look: [[0, 0, cz + 2], [0, 0, cz], [0, 0, cz - 2]],
   },
   {
-    title: 'ARRIVE', sub: 'Separate IN / OUT gates · one-way loop · 10 bays max', dur: 7, fov: 50,
+    title: 'ARRIVE', sub: `Separate IN / OUT gates · one-way loop · ${L.bays.length} bays`, dur: 7, fov: 50,
     pos: [[L.westLane.x0 - 12, 2.2, L.site.z1 + 6.5], [rcx(L.westLane) - 1, 2.0, L.site.z1 + 6], [rcx(L.westLane), 2.0, L.site.z1 + 1.5]],
     look: [[L.westLane.x1 + 3, 2.2, L.site.z1 - 3], [rcx(L.westLane), 1.6, L.site.z1 - 8], [rcx(L.westLane), 1.6, L.site.z1 - 14]],
   },
@@ -69,8 +69,8 @@ export const SHOTS: Shot[] = [
   },
   {
     title: 'GROOM', sub: 'Barbershop · three chairs · independent glazed entrance', dur: 7, fov: 58,
-    pos: [[br.x0 - 2.4, 1.7, 0.3], [br.x0 + 0.6, 1.65, 0.3], [rcx(br) - 1.5, 1.6, rcz(br) - 0.4]],
-    look: [[br.x0 + 3, 1.5, 0.1], [br.x1 - 2, 1.3, -0.6], [br.x1 - 0.5, 1.2, br.z0 + 1.5]],
+    pos: [[br.x0 - 2.4, 1.7, rcz(br) + 1.3], [br.x0 + 0.6, 1.65, rcz(br) + 1.3], [rcx(br) - 1.5, 1.6, rcz(br) - 0.4]],
+    look: [[br.x0 + 3, 1.5, rcz(br) + 1.1], [br.x1 - 2, 1.3, rcz(br) + 0.4], [br.x1 - 0.5, 1.2, br.z0 + 1.5]],
   },
   {
     title: 'CHILL · GRILL', sub: 'Evening · bar, live grill, lounge deck, big-screen motorsport', dur: 9, fov: 56, time: 'night',
