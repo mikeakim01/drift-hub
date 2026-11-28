@@ -5,6 +5,7 @@ import { useStore } from '../state/store'
 import { Layer } from '../components/primitives'
 import { Lighting } from './Lighting'
 import { CameraRig, WalkControls } from './CameraRig'
+import { DroneControls } from './Drone'
 import { Terrain } from '../site/Terrain'
 import { Boundary } from '../site/Boundary'
 import { Circulation } from '../site/Circulation'
@@ -39,6 +40,7 @@ export function Experience() {
       <TourPlayer />
       <CinematicPlayer />
       {nav === 'walk' && <WalkControls />}
+      {nav === 'drone' && <DroneControls />}
 
       {/* 1–2. plot, terrain, circulation */}
       <Terrain />

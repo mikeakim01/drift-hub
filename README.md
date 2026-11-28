@@ -76,6 +76,16 @@ Cars come in from the street, use the one-way loop, then the rear lane, and stop
 * **Live animation** (Layers panel): walking people. Turn it off to save battery, and the scene renders only on demand.
 * **Day/Night**, plus **render quality** (High adds bloom and MSAA; Balanced is lighter for tablets).
 
+### Drone mode
+
+The **Drone** button switches to a free-flying camera with inertia, banking and a stabilised gimbal. It takes off from wherever you are, so entering it from walk mode lifts you straight up from the ground.
+
+* **Keyboard:** <kbd>W A S D</kbd> fly · <kbd>Q</kbd>/<kbd>E</kbd> yaw · <kbd>Space</kbd>/<kbd>Shift</kbd> climb and descend · drag or wheel to tilt the gimbal
+* **Shortcuts:** <kbd>1 2 3</kbd> Cine, Normal or Sport (3, 8 or 18 m/s) · <kbd>H</kbd> return home · <kbd>P</kbd> save a PNG photo · <kbd>Esc</kbd> land
+* **Phones and tablets:** two thumbsticks, mode 2. The left stick climbs and turns, and the right stick flies.
+* **Display:** compass, altitude, distance from home, horizontal and vertical speed, and gimbal tilt. The site plan marker follows the drone.
+* **Limits:** 120 m ceiling, 150 m range from the site, never below 0.5 m.
+
 ### Site layouts
 
 The **Layout** button switches between three site plans. All three share the same brief.

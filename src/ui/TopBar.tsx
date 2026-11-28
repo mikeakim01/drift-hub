@@ -58,6 +58,9 @@ export function TopBar() {
         <button className="pill tour-btn" onClick={() => useStore.getState().startCine()} title="Slow ambient cinematic view — loops endlessly (Esc to exit)">
           <Icon name="cine" /> <span>Cinematic</span>
         </button>
+        <button className={`pill ${nav === 'drone' ? 'lime' : ''}`} onClick={() => setNav(nav === 'drone' ? 'orbit' : 'drone')} title="Drone mode — fly freely over the site">
+          <Icon name="drone" /> <span>{nav === 'drone' ? 'Land' : 'Drone'}</span>
+        </button>
         <button className={`pill ${nav === 'walk' ? 'lime' : ''}`} onClick={() => setNav(nav === 'walk' ? 'orbit' : 'walk')} title="First-person walk (W A S D)">
           <Icon name="walk" /> <span>{nav === 'walk' ? 'Exit walk' : 'Walk'}</span>
         </button>

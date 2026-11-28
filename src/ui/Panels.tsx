@@ -129,6 +129,15 @@ export function HelpPanel() {
             </ul>
           </div>
           <div>
+            <h4>Drone mode</h4>
+            <ul>
+              <li><kbd>W A S D</kbd> fly · <kbd>Q / E</kbd> yaw · <kbd>Space / Shift</kbd> climb / descend</li>
+              <li><kbd>Drag</kbd> or <kbd>wheel</kbd> tilt the gimbal · <kbd>1 2 3</kbd> Cine / Normal / Sport</li>
+              <li><kbd>H</kbd> return home · <kbd>P</kbd> photo (PNG) · <kbd>Esc</kbd> land</li>
+              <li>Phone: left stick climbs and turns, right stick flies</li>
+            </ul>
+          </div>
+          <div>
             <h4>Drawings</h4>
             <ul>
               <li><b>Plan / Front / Side</b> use a long-lens near-orthographic camera and switch on labels + dimensions</li>

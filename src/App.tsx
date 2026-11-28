@@ -8,6 +8,7 @@ import { TopBar } from './ui/TopBar'
 import { LayersPanel, InfoPanel, HelpPanel, WalkPad } from './ui/Panels'
 import { SitePlan } from './ui/SitePlan'
 import { LayoutPicker } from './ui/LayoutPicker'
+import { DroneHud } from './ui/DroneHud'
 import { TourOverlay } from './ui/TourOverlay'
 import { CineOverlay } from './ui/CineOverlay'
 import { OverlayLayer } from './annotations/overlay'
@@ -18,9 +19,10 @@ export default function App() {
   const quality = useStore((s) => s.quality)
   const time = useStore((s) => s.time)
   const touring = useStore((s) => s.nav === 'tour' || s.nav === 'cine')
+  const droning = useStore((s) => s.nav === 'drone')
   const [ready, setReady] = useState(false)
   return (
-    <div className={`app ${time} ${touring ? 'touring' : ''} ${IS_MOBILE ? 'mobile' : ''}`}>
+    <div className={`app ${time} ${touring ? 'touring' : ''} ${droning ? 'droning' : ''} ${IS_MOBILE ? 'mobile' : ''}`}>
       <Canvas
         shadows={{ type: THREE.PCFShadowMap }}
         frameloop="demand"
@@ -49,6 +51,7 @@ export default function App() {
       <InfoPanel />
       <SitePlan />
       <LayoutPicker />
+      <DroneHud />
       <WalkPad />
       <HelpPanel />
       <TourOverlay />

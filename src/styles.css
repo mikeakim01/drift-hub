@@ -396,3 +396,73 @@ button, .layer-row { touch-action: manipulation; }
 }
 .app.mobile .layouts-panel { background: rgba(14, 15, 18, 0.96); }
 .pl-bld.wc rect { fill: #10232c; stroke: #7fd6ff; }
+
+/* ---------- drone mode ---------- */
+.app.droning .tagline, .app.droning .info-panel { display: none; }
+.app.mobile.droning .plan-panel { display: none; }
+.drone-hud { position: absolute; inset: 0; z-index: 24; pointer-events: none; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+.drone-hud button, .dh-stick { pointer-events: auto; }
+.dh-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.dh-compass { position: absolute; top: calc(84px + var(--sat, 0px)); left: 50%; width: min(420px, 70vw); height: 34px; transform: translateX(-50%); overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.dh-tape { position: absolute; left: 50%; top: 0; height: 100%; width: 0; }
+.dh-tape .tk { position: absolute; top: 2px; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.75); padding-top: 9px; }
+.dh-tape .tk::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 6px; background: rgba(255,255,255,0.7); }
+.dh-tape .tk.major { color: #fff; font-size: 12px; font-weight: 800; }
+.dh-tape .tk.major::before { height: 9px; width: 2px; background: var(--lime); }
+.dh-caret { position: absolute; left: 50%; top: 0; width: 0; height: 0; border: 6px solid transparent; border-top-color: var(--lime); transform: translateX(-50%); }
+.dh-hdg { display: none; }
+.dh-status { position: absolute; top: calc(124px + var(--sat, 0px)); left: 50%; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: rgba(198,255,0,0.92); color: #0b0c0e; font-size: 12px; font-weight: 800; text-shadow: none; opacity: 0; transition: opacity .25s; }
+.dh-status.show { opacity: 1; }
+.dh-reticle { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; transform: translate(-50%, -50%); }
+.dh-reticle i { position: absolute; background: rgba(255,255,255,0.8); box-shadow: 0 0 2px rgba(0,0,0,0.6); }
+.dh-reticle i:nth-child(1) { left: 0; top: 50%; width: 16px; height: 1.5px; }
+.dh-reticle i:nth-child(2) { right: 0; top: 50%; width: 16px; height: 1.5px; }
+.dh-reticle i:nth-child(3) { left: 50%; top: 0; width: 1.5px; height: 12px; }
+.dh-reticle i:nth-child(4) { left: 50%; bottom: 0; width: 1.5px; height: 12px; }
+.dh-gimbal { position: absolute; right: calc(22px + var(--sar, 0px)); top: 50%; transform: translateY(-50%); height: 170px; width: 40px; font-size: 10px; font-weight: 700; }
+.dh-gimbal .bar { position: absolute; left: 6px; top: 16px; bottom: 16px; width: 3px; border-radius: 2px; background: rgba(255,255,255,0.35); }
+.dh-gimbal .mark { position: absolute; left: -5px; width: 13px; height: 3px; border-radius: 2px; background: var(--lime); transform: translateY(-50%); }
+.dh-gimbal .g0 { position: absolute; top: 0; left: 0; } .dh-gimbal .g90 { position: absolute; bottom: 0; left: 0; }
+.dh-gimbal .gv { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--lime); font-size: 11px; }
+.dh-bottom { position: absolute; left: 50%; bottom: calc(18px + var(--sab, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100vw - 340px); }
+.dh-tele { display: flex; gap: 4px; background: rgba(10,11,13,0.66); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; backdrop-filter: blur(8px); }
+.dh-tele div { display: flex; align-items: baseline; gap: 4px; padding: 0 9px; border-left: 1px solid rgba(255,255,255,0.12); }
+.dh-tele div:first-child { border-left: 0; }
+.dh-tele small { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--mute); }
+.dh-tele b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.dh-tele em { font-style: normal; font-size: 11px; color: var(--mute); }
+.dh-ctrls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.dh-speed { background: rgba(10,11,13,0.72); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
+.dh-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(10,11,13,0.72); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+.dh-btn:hover { border-color: var(--lime); color: var(--lime); }
+.dh-btn.exit { border-color: rgba(255,255,255,0.25); }
+.dh-keys { font-size: 11px; color: rgba(255,255,255,0.82); background: rgba(10,11,13,0.5); padding: 4px 10px; border-radius: 8px; text-align: center; }
+.dh-keys kbd { font-family: inherit; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.14); }
+.dh-stick { position: absolute; bottom: calc(22px + var(--sab, 0px)); width: 128px; height: 128px; border-radius: 50%; touch-action: none; cursor: grab;
+  background: radial-gradient(circle, rgba(10,11,13,0.35), rgba(10,11,13,0.62)); border: 1px solid rgba(255,255,255,0.18); }
+.dh-stick.left { left: calc(22px + var(--sal, 0px)); }
+.dh-stick.right { right: calc(22px + var(--sar, 0px)); }
+.dh-stick .ring { position: absolute; inset: 22px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.22); }
+.dh-stick .knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,0.88); box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 0 0 3px var(--lime); transition: transform .08s; }
+.dh-stick span { position: absolute; left: 0; right: 0; bottom: -17px; text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; color: rgba(255,255,255,0.8); }
+.app:not(.mobile) .dh-stick { display: none; }
+.app:not(.mobile) .dh-bottom { max-width: calc(100vw - 420px); }
+@media (max-width: 760px) {
+  .dh-compass { top: calc(122px + var(--sat, 0px)); width: 64vw; }
+  .dh-status { top: calc(160px + var(--sat, 0px)); }
+  .dh-speed button { padding: 7px 9px; font-size: 12px; }
+  .dh-ctrls { gap: 5px; flex-wrap: nowrap; }
+  .dh-bottom { bottom: calc(168px + var(--sab, 0px)); max-width: calc(100vw - 16px); }
+  .dh-tele b { font-size: 14px; min-width: 26px; } .dh-tele div { padding: 0 5px; } .dh-tele em { font-size: 9.5px; }
+  .dh-btn span { display: none; } .dh-btn { padding: 0 10px; } .dh-btn.exit span { display: inline; }
+  .dh-stick { width: 132px; height: 132px; bottom: calc(26px + var(--sab, 0px)); }
+  .dh-gimbal { right: calc(10px + var(--sar, 0px)); height: 130px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .dh-compass { top: calc(52px + var(--sat, 0px)); height: 30px; }
+  .dh-status { top: calc(86px + var(--sat, 0px)); }
+  .dh-bottom { bottom: calc(10px + var(--sab, 0px)); max-width: calc(100vw - 300px); }
+  .dh-stick { width: 112px; height: 112px; bottom: calc(14px + var(--sab, 0px)); }
+  .dh-gimbal { display: none; }
+}

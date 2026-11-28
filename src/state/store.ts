@@ -34,7 +34,8 @@ export const IS_MOBILE =
   typeof window !== 'undefined' &&
   (window.matchMedia?.('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600)
 
-export type NavMode = 'orbit' | 'walk' | 'tour' | 'cine'
+export type NavMode = 'orbit' | 'walk' | 'tour' | 'cine' | 'drone'
+export type DroneSpeed = 'cine' | 'normal' | 'sport'
 export type TimeOfDay = 'day' | 'night'
 export type Quality = 'high' | 'balanced'
 
@@ -48,6 +49,8 @@ interface State {
   setQuality: (q: Quality) => void
   nav: NavMode
   setNav: (n: NavMode) => void
+  droneSpeed: DroneSpeed
+  setDroneSpeed: (s: DroneSpeed) => void
   /** requested camera view; nonce re-triggers the same view */
   view: ViewId
   viewNonce: number
@@ -92,7 +95,9 @@ export const useStore = create<State>((set) => ({
   quality: IS_MOBILE ? 'balanced' : 'high',
   setQuality: (quality) => set({ quality }),
   nav: 'orbit',
-  setNav: (nav) => set({ nav }),
+  setNav: (nav) => set(nav === 'drone' ? { nav, selected: null } : { nav }),
+  droneSpeed: 'normal',
+  setDroneSpeed: (droneSpeed) => set({ droneSpeed }),
   view: 'iso',
   viewNonce: 0,
   goView: (view) => set((s) => ({ view, viewNonce: s.viewNonce + 1, nav: 'orbit' })),
